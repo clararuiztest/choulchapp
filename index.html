@@ -6,6 +6,10 @@
   <title>ChoulChapp — La app oficial de ChoulChadow</title>
   <!-- Favicon con el icono minimalista chibi de Choul -->
   <link rel="icon" type="image/png" href="icono.png" />
+  <link rel="apple-touch-icon" href="icono.png" />
+  <!-- Configuración PWA para instalar la app -->
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#38bdf8" />
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Google Fonts: Plus Jakarta Sans & Inter -->
@@ -1053,6 +1057,17 @@
     document.getElementById('ccFecha').value = getTodayString();
     renderChoulchadas();
     renderChoulpedia();
+  </script>
+
+  <!-- Registro del Service Worker (PWA) -->
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(err => {
+          console.error('Error al registrar el Service Worker:', err);
+        });
+      });
+    }
   </script>
 </body>
 </html>
