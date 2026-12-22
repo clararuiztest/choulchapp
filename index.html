@@ -1,0 +1,1058 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ChoulChapp — La app oficial de ChoulChadow</title>
+  <!-- Favicon con el icono minimalista chibi de Choul -->
+  <link rel="icon" type="image/jpeg" href="icono.jpg" />
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            choul: {
+              bg: '#eef7fc',
+              surface: 'rgba(255, 255, 255, 0.84)',
+              border: '#d6ebf9',
+              sky: '#38bdf8',
+              ocean: '#0284c7',
+              navy: '#0f2942',
+              muted: '#5a718a',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* Fondo suave tipo mesh en tonos azul cielo */
+    body {
+      background-color: #eef7fc;
+      background-image:
+        radial-gradient(at 10% 0%, rgba(186, 230, 253, 0.58) 0px, transparent 50%),
+        radial-gradient(at 90% 8%, rgba(224, 242, 254, 0.92) 0px, transparent 48%),
+        radial-gradient(at 50% 100%, rgba(186, 230, 253, 0.35) 0px, transparent 55%),
+        linear-gradient(180deg, #e8f4fd 0%, #eef7fc 45%, #f7fbff 100%);
+      background-attachment: fixed;
+      color: #0f2942;
+    }
+
+    /* Tarjetas translúcidas glassmorphism */
+    .glass-card {
+      background: rgba(255, 255, 255, 0.84);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid #d6ebf9;
+      border-radius: 20px;
+      box-shadow:
+        0 10px 30px -12px rgba(2, 132, 199, 0.08),
+        0 2px 6px -1px rgba(15, 41, 66, 0.03);
+    }
+
+    .glass-header {
+      background: rgba(248, 252, 255, 0.84);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid rgba(214, 235, 249, 0.9);
+    }
+
+    /* Botón principal con degradado suave y elevación */
+    .btn-primary {
+      background: linear-gradient(135deg, #38bdf8 0%, #0284c7 100%);
+      box-shadow: 0 6px 16px -4px rgba(2, 132, 199, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+      transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease;
+    }
+    .btn-primary:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 10px 22px -6px rgba(2, 132, 199, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+      filter: brightness(1.03);
+    }
+    .btn-primary:active:not(:disabled) {
+      transform: translateY(0px) scale(0.985);
+    }
+    .btn-primary:disabled {
+      opacity: 0.7;
+      cursor: not-allowed;
+    }
+
+    /* Select estilizado */
+    .custom-select {
+      appearance: none;
+      -webkit-appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%230284c7' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 0.85rem center;
+      background-size: 1rem;
+      padding-right: 2.5rem;
+    }
+
+    /* Animaciones suaves */
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-panel {
+      animation: fadeSlideUp 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .animate-item {
+      animation: fadeSlideUp 0.3s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes pop {
+      0% { transform: scale(1); }
+      45% { transform: scale(1.22); }
+      100% { transform: scale(1); }
+    }
+    .animate-pop {
+      animation: pop 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    .animate-fade-in {
+      animation: fadeIn 0.2s ease forwards;
+    }
+
+    /* Scrollbar sutil */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #eef7fc;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #bae6fd;
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #7dd3fc;
+    }
+  </style>
+</head>
+<body class="min-h-screen font-sans antialiased pb-16 selection:bg-sky-200 selection:text-[#0f2942]">
+
+  <!-- Cabecera Sticky Glassmorphic -->
+  <header class="sticky top-0 z-30 glass-header">
+    <div class="max-w-3xl mx-auto px-4 sm:px-6 py-3.5 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3.5 min-w-0">
+        <!-- Avatar circular limpio de Choul (sin botones superpuestos) -->
+        <div class="relative shrink-0">
+          <img
+            id="headerAvatar"
+            src="icono.jpg"
+            onerror="this.onerror=null;this.src='https://placehold.co/96x96/38bdf8/ffffff?text=C';"
+            alt="Avatar de ChoulChadow"
+            class="w-11 h-11 sm:w-12 sm:h-12 rounded-full object-cover ring-2 ring-[#38bdf8]/60 ring-offset-2 ring-offset-white shadow-sm bg-sky-100"
+          />
+        </div>
+        <div class="leading-tight min-w-0">
+          <h1 class="font-display text-lg sm:text-xl font-extrabold text-[#0f2942] tracking-tight truncate">
+            ChoulChapp
+          </h1>
+          <p class="text-xs sm:text-[13px] text-[#5a718a] font-medium truncate">
+            La app oficial de ChoulChadow
+          </p>
+        </div>
+      </div>
+
+      <!-- Contador total de registros estilo pill -->
+      <span
+        id="counterBadge"
+        class="font-display inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-white/90 text-[#0284c7] border border-[#d6ebf9] shadow-sm whitespace-nowrap shrink-0"
+      >
+        <span class="w-1.5 h-1.5 rounded-full bg-[#38bdf8]"></span>
+        <span id="counterText">0 registros</span>
+      </span>
+    </div>
+  </header>
+
+  <!-- Contenedor Principal -->
+  <main class="max-w-3xl mx-auto px-4 sm:px-6 pt-5 sm:pt-7">
+
+    <!-- Indicador sutil de estado de conexión con Firebase -->
+    <div class="flex items-center justify-end mb-3">
+      <span
+        id="connectionStatus"
+        class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-display font-semibold bg-white/80 text-[#5a718a] border border-[#d6ebf9] shadow-sm"
+      >
+        <span id="connectionDot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+        <span id="connectionText">Conectando con Firebase...</span>
+      </span>
+    </div>
+
+    <!-- Control Segmentado de Pestañas -->
+    <nav
+      class="relative grid grid-cols-2 gap-1.5 p-1.5 rounded-2xl bg-[#e0f1fc]/85 border border-[#d6ebf9] shadow-inner shadow-sky-900/5 mb-6"
+      aria-label="Secciones de ChoulChapp"
+    >
+      <button
+        type="button"
+        data-tab="choulchadas"
+        class="tab-btn font-display flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl text-sm sm:text-[15px] font-semibold transition-all duration-200 bg-white text-[#0284c7] shadow-[0_4px_12px_-2px_rgba(2,132,199,0.16)] cursor-pointer"
+      >
+        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 20h9" />
+          <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4Z" />
+        </svg>
+        <span>ChoulChadas</span>
+      </button>
+      <button
+        type="button"
+        data-tab="choulpedia"
+        class="tab-btn font-display flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl text-sm sm:text-[15px] font-semibold transition-all duration-200 text-[#5a718a] hover:text-[#0f2942] hover:bg-white/50 cursor-pointer"
+      >
+        <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20" />
+        </svg>
+        <span>Choulpedia</span>
+      </button>
+    </nav>
+
+    <!-- Notificación Toast (sin usar alert) -->
+    <div
+      id="toast"
+      role="status"
+      aria-live="polite"
+      class="fixed bottom-6 left-1/2 -translate-x-1/2 sm:left-auto sm:translate-x-0 sm:right-6 z-50 hidden items-center gap-2 bg-[#0f2942] text-white font-display text-sm font-medium px-4 py-2.5 rounded-full shadow-xl shadow-sky-950/20 border border-sky-400/20 animate-panel"
+    >
+      <svg class="w-4 h-4 text-[#38bdf8] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M20 6 9 17l-5-5" />
+      </svg>
+      <span id="toastText">Guardado en ChoulChapp</span>
+    </div>
+
+    <!-- SECCIÓN 1: CHOULCHADAS -->
+    <section id="tab-choulchadas" class="space-y-5 animate-panel">
+      <!-- Formulario nueva ChoulChada -->
+      <div class="glass-card p-5 sm:p-6">
+        <h2 class="font-display text-base sm:text-lg font-bold text-[#0f2942] mb-4 flex items-center gap-2.5">
+          <span class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-sky-100 text-[#0284c7]">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 5v14M5 12h14" />
+            </svg>
+          </span>
+          Apuntar nueva ChoulChada
+        </h2>
+
+        <form id="formChoulchada" class="space-y-3.5">
+          <div>
+            <label for="ccTexto" class="sr-only">Texto o frase</label>
+            <textarea
+              id="ccTexto"
+              rows="3"
+              required
+              placeholder="¿Qué pasó o qué dijo Choul hoy?"
+              class="w-full px-4 py-3 rounded-2xl border border-[#d6ebf9] bg-white/90 text-[#0f2942] placeholder-[#8aa1b8] text-sm sm:text-[15px] leading-relaxed focus:outline-none focus:bg-white focus:border-[#38bdf8] focus:ring-4 focus:ring-[#38bdf8]/15 transition resize-y"
+            ></textarea>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div>
+              <label for="ccCategoria" class="block font-display text-xs font-semibold text-[#5a718a] uppercase tracking-wider mb-1.5 ml-1">Categoría</label>
+              <select
+                id="ccCategoria"
+                class="custom-select w-full px-4 py-2.5 rounded-2xl border border-[#d6ebf9] bg-white/90 text-[#0f2942] text-sm sm:text-[15px] font-medium focus:outline-none focus:bg-white focus:border-[#38bdf8] focus:ring-4 focus:ring-[#38bdf8]/15 transition cursor-pointer"
+              >
+                <option value="Anécdota">Anécdota</option>
+                <option value="Frase mítica">Frase mítica</option>
+                <option value="Fail">Fail</option>
+                <option value="Lore">Lore</option>
+              </select>
+            </div>
+            <div>
+              <label for="ccFecha" class="block font-display text-xs font-semibold text-[#5a718a] uppercase tracking-wider mb-1.5 ml-1">Fecha</label>
+              <input
+                type="date"
+                id="ccFecha"
+                required
+                class="w-full px-4 py-2.5 rounded-2xl border border-[#d6ebf9] bg-white/90 text-[#0f2942] text-sm sm:text-[15px] font-medium focus:outline-none focus:bg-white focus:border-[#38bdf8] focus:ring-4 focus:ring-[#38bdf8]/15 transition"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label for="ccContexto" class="sr-only">Contexto</label>
+            <input
+              type="text"
+              id="ccContexto"
+              placeholder="Contexto (dónde, con quién...)"
+              class="w-full px-4 py-2.5 rounded-2xl border border-[#d6ebf9] bg-white/90 text-[#0f2942] placeholder-[#8aa1b8] text-sm sm:text-[15px] focus:outline-none focus:bg-white focus:border-[#38bdf8] focus:ring-4 focus:ring-[#38bdf8]/15 transition"
+            />
+          </div>
+
+          <div class="pt-1 flex justify-end">
+            <button
+              type="submit"
+              id="btnSaveCC"
+              class="btn-primary font-display w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-2xl text-white font-semibold text-sm sm:text-[15px] cursor-pointer"
+            >
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2Z" />
+                <polyline points="17 21 17 13 7 13 7 21" />
+                <polyline points="7 3 7 8 15 8" />
+              </svg>
+              <span>Guardar ChoulChada</span>
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Buscador ChoulChadas -->
+      <div class="relative group">
+        <span class="absolute inset-y-0 left-4 flex items-center text-[#7aa3c4] group-focus-within:text-[#0284c7] transition-colors pointer-events-none">
+          <svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="8" />
+            <path d="m21 21-4.3-4.3" />
+          </svg>
+        </span>
+        <input
+          type="search"
+          id="searchCC"
+          placeholder="Buscar por texto, categoría o contexto..."
+          class="w-full pl-11 pr-4 py-3 rounded-full border border-[#d6ebf9] bg-white/85 backdrop-blur-sm text-[#0f2942] placeholder-[#8aa1b8] text-sm sm:text-[15px] shadow-sm shadow-sky-900/5 focus:outline-none focus:bg-white focus:border-[#38bdf8] focus:ring-4 focus:ring-[#38bdf8]/15 transition"
+        />
+      </div>
+
+      <!-- Lista de ChoulChadas -->
+      <div id="listChoulchadas" class="space-y-3.5"></div>
+    </section>
+
+    <!-- SECCIÓN 2: CHOULPEDIA -->
+    <section id="tab-choulpedia" class="hidden space-y-5">
+      <!-- Formulario nuevo término -->
+      <div class="glass-card p-5 sm:p-6">
+        <h2 class="font-display text-base sm:text-lg font-bold text-[#0f2942] mb-4 flex items-center gap-2.5">
+          <span class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-sky-100 text-[#0284c7]">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 5v14M5 12h14" />
+            </svg>
+          </span>
+          Añadir palabra a la Choulpedia
+        </h2>
+
+        <form id="formChoulpedia" class="space-y-3.5">
+          <div>
+            <label for="cpTermino" class="sr-only">Término</label>
+            <input
+              type="text"
+              id="cpTermino"
+              required
+              placeholder="Término (ej: Choulmomento)"
+              class="w-full px-4 py-2.5 rounded-2xl border border-[#d6ebf9] bg-white/90 text-[#0f2942] placeholder-[#8aa1b8] text-sm sm:text-[15px] font-medium focus:outline-none focus:bg-white focus:border-[#38bdf8] focus:ring-4 focus:ring-[#38bdf8]/15 transition"
+            />
+          </div>
+          <div>
+            <label for="cpDefinicion" class="sr-only">Definición</label>
+            <textarea
+              id="cpDefinicion"
+              rows="3"
+              required
+              placeholder="Definición oficial..."
+              class="w-full px-4 py-3 rounded-2xl border border-[#d6ebf9] bg-white/90 text-[#0f2942] placeholder-[#8aa1b8] text-sm sm:text-[15px] leading-relaxed focus:outline-none focus:bg-white focus:border-[#38bdf8] focus:ring-4 focus:ring-[#38bdf8]/15 transition resize-y"
+            ></textarea>
+          </div>
+          <div>
+            <label for="cpEjemplo" class="sr-only">Ejemplo opcional</label>
+            <input
+              type="text"
+              id="cpEjemplo"
+              placeholder="Ejemplo de uso en frase (opcional)"
+              class="w-full px-4 py-2.5 rounded-2xl border border-[#d6ebf9] bg-white/90 text-[#0f2942] placeholder-[#8aa1b8] text-sm sm:text-[15px] focus:outline-none focus:bg-white focus:border-[#38bdf8] focus:ring-4 focus:ring-[#38bdf8]/15 transition"
+            />
+          </div>
+
+          <!-- Subida opcional de foto a Firebase Storage -->
+          <div class="rounded-2xl border border-dashed border-[#bae6fd] bg-[#f4faff]/80 p-3.5 space-y-2.5">
+            <label for="cpFoto" class="flex items-center gap-2 font-display text-xs font-semibold text-[#5a718a] uppercase tracking-wider">
+              <svg class="w-4 h-4 text-[#0284c7]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect width="18" height="18" x="3" y="3" rx="2" ry="2" />
+                <circle cx="9" cy="9" r="2" />
+                <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21" />
+              </svg>
+              Foto opcional (se sube a Firebase Storage)
+            </label>
+            <div class="flex flex-wrap items-center gap-3">
+              <input
+                type="file"
+                id="cpFoto"
+                accept="image/*"
+                class="block w-full sm:w-auto text-xs sm:text-sm text-[#5a718a] file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border file:border-[#d6ebf9] file:font-display file:text-xs file:font-semibold file:bg-white file:text-[#0284c7] hover:file:bg-sky-50 file:shadow-sm file:transition file:cursor-pointer cursor-pointer"
+              />
+              <button
+                type="button"
+                id="cpClearFoto"
+                class="hidden font-display text-xs font-semibold text-rose-600 hover:text-rose-700 bg-rose-50 hover:bg-rose-100 px-3 py-1.5 rounded-xl border border-rose-200 transition cursor-pointer"
+              >
+                Quitar foto
+              </button>
+            </div>
+            <!-- Vista previa antes de guardar -->
+            <div id="cpFotoPreviewWrap" class="hidden pt-1">
+              <img
+                id="cpFotoPreview"
+                src=""
+                alt="Vista previa de la imagen"
+                class="h-24 w-auto max-w-full rounded-xl object-cover border border-[#d6ebf9] shadow-sm bg-sky-50"
+              />
+            </div>
+          </div>
+
+          <div class="pt-1 flex justify-end">
+            <button
+              type="submit"
+              id="btnSaveCP"
+              class="btn-primary font-display w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-2xl text-white font-semibold text-sm sm:text-[15px] cursor-pointer"
+            >
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2Z" />
+                <polyline points="17 21 17 13 7 13 7 21" />
+                <polyline points="7 3 7 8 15 8" />
+              </svg>
+              <span>Guardar en Choulpedia</span>
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Buscador Choulpedia -->
+      <div class="relative group">
+        <span class="absolute inset-y-0 left-4 flex items-center text-[#7aa3c4] group-focus-within:text-[#0284c7] transition-colors pointer-events-none">
+          <svg class="w-[18px] h-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="8" />
+            <path d="m21 21-4.3-4.3" />
+          </svg>
+        </span>
+        <input
+          type="search"
+          id="searchCP"
+          placeholder="Buscar en el diccionario..."
+          class="w-full pl-11 pr-4 py-3 rounded-full border border-[#d6ebf9] bg-white/85 backdrop-blur-sm text-[#0f2942] placeholder-[#8aa1b8] text-sm sm:text-[15px] shadow-sm shadow-sky-900/5 focus:outline-none focus:bg-white focus:border-[#38bdf8] focus:ring-4 focus:ring-[#38bdf8]/15 transition"
+        />
+      </div>
+
+      <!-- Lista alfabética de Choulpedia -->
+      <div id="listChoulpedia" class="space-y-3.5"></div>
+    </section>
+  </main>
+
+  <!-- Modal Lightbox para ver fotos en grande -->
+  <div
+    id="lightboxModal"
+    class="fixed inset-0 z-50 hidden items-center justify-center bg-[#0f2942]/82 backdrop-blur-md p-4 animate-fade-in"
+    role="dialog"
+    aria-modal="true"
+    aria-label="Vista ampliada de imagen"
+  >
+    <div class="relative max-w-3xl w-full flex flex-col items-center">
+      <button
+        type="button"
+        id="closeLightbox"
+        class="self-end mb-3 font-display inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white/95 hover:bg-white text-[#0f2942] font-semibold text-xs sm:text-sm shadow-lg transition cursor-pointer"
+        aria-label="Cerrar imagen"
+      >
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M18 6 6 18M6 6l12 12" />
+        </svg>
+        Cerrar
+      </button>
+      <img
+        id="lightboxImg"
+        src=""
+        alt="Imagen ampliada"
+        class="max-h-[78vh] w-auto max-w-full rounded-2xl shadow-2xl border border-white/25 object-contain bg-[#0f2942]"
+      />
+      <p id="lightboxCaption" class="font-display mt-3 text-sm font-medium text-sky-100 text-center tracking-wide"></p>
+    </div>
+  </div>
+
+  <!-- Firebase SDKs via ES Module CDN -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getFirestore,
+      collection,
+      addDoc,
+      deleteDoc,
+      doc,
+      updateDoc,
+      increment,
+      onSnapshot,
+      query,
+      orderBy,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import {
+      getStorage,
+      ref,
+      uploadBytes,
+      getDownloadURL
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js";
+
+    // Configuración exacta del proyecto Firebase 'choulchapp'
+    const firebaseConfig = {
+      apiKey: "AIzaSyAycPaiZQyZCuIx0FvBz3WsPUA18S7xBkk",
+      authDomain: "choulchapp.firebaseapp.com",
+      projectId: "choulchapp",
+      storageBucket: "choulchapp.firebasestorage.app",
+      messagingSenderId: "121009114014",
+      appId: "1:121009114014:web:41c35e78f4fe296b0a248f"
+    };
+
+    // Inicialización de Firebase, Firestore y Storage
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    const storage = getStorage(app);
+
+    // Datos por defecto (fallback elegante mientras carga o si la colección está vacía)
+    const fallbackChoulpedia = [
+      {
+        id: 'default-choulmaid',
+        termino: 'ChoulMaid',
+        definicion: 'Estado legendario de ChoulChadow con orejas de gato y delantal blanco que ya forma parte del lore oficial.',
+        ejemplo: 'Ese día desbloqueó la skin de ChoulMaid.',
+        imagenUrl: 'choul-maid.jpg',
+        verificada: true,
+        isLocalFallback: true
+      }
+    ];
+
+    // Estado sincronizado en tiempo real
+    let choulchadas = [];
+    let choulpedia = [];
+    let isChoulpediaLoaded = false;
+    let pendingCpFile = null;
+
+    // Utilidad: fecha local en formato YYYY-MM-DD
+    function getTodayString() {
+      const now = new Date();
+      const offset = now.getTimezoneOffset();
+      const local = new Date(now.getTime() - offset * 60000);
+      return local.toISOString().split('T')[0];
+    }
+
+    // Actualizar indicador de estado de Firebase
+    function setConnectionStatus(state, label) {
+      const dot = document.getElementById('connectionDot');
+      const text = document.getElementById('connectionText');
+      dot.className = 'w-2 h-2 rounded-full';
+      if (state === 'online') {
+        dot.classList.add('bg-emerald-500');
+      } else if (state === 'error') {
+        dot.classList.add('bg-rose-500');
+      } else {
+        dot.classList.add('bg-amber-400', 'animate-pulse');
+      }
+      text.textContent = label;
+    }
+
+    // Actualizar contador total en cabecera
+    function updateCounter() {
+      const total = choulchadas.length + choulpedia.length;
+      const counterText = document.getElementById('counterText');
+      counterText.textContent = `${total} ${total === 1 ? 'registro' : 'registros'}`;
+    }
+
+    // Mostrar notificación discreta (Toast)
+    let toastTimer;
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      const toastText = document.getElementById('toastText');
+      toastText.textContent = message;
+      toast.classList.remove('hidden');
+      toast.classList.add('flex');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+        toast.classList.remove('flex');
+      }, 2800);
+    }
+
+    // Escapar HTML para evitar inyección
+    function escapeHtml(str) {
+      return String(str ?? '').replace(/[&<>"']/g, m => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#039;'
+      }[m]));
+    }
+
+    // Estilos de insignia pastel armoniosos según categoría
+    function getCategoryStyle(categoria) {
+      const styles = {
+        'Anécdota': 'bg-sky-50 text-[#0284c7] border-sky-200/80',
+        'Frase mítica': 'bg-amber-50 text-amber-700 border-amber-200/80',
+        'Fail': 'bg-rose-50 text-rose-600 border-rose-200/80',
+        'Lore': 'bg-indigo-50 text-indigo-600 border-indigo-200/80'
+      };
+      return styles[categoria] || 'bg-sky-50 text-[#0284c7] border-sky-200/80';
+    }
+
+    // Ilustración SVG minimalista para estados vacíos
+    function emptyStateHtml(title, subtitle) {
+      return `
+        <div class="glass-card p-10 text-center flex flex-col items-center justify-center gap-3 animate-item">
+          <div class="w-12 h-12 rounded-2xl bg-sky-50 border border-[#d6ebf9] flex items-center justify-center text-[#38bdf8]">
+            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="8" />
+              <path d="m21 21-4.3-4.3" />
+            </svg>
+          </div>
+          <div>
+            <p class="font-display font-semibold text-[#0f2942] text-sm sm:text-base">${escapeHtml(title)}</p>
+            <p class="text-xs sm:text-sm text-[#5a718a] mt-0.5">${escapeHtml(subtitle)}</p>
+          </div>
+        </div>
+      `;
+    }
+
+    // Renderizar lista de ChoulChadas
+    function renderChoulchadas(animatedLikeId = null) {
+      const queryText = document.getElementById('searchCC').value.trim().toLowerCase();
+      const container = document.getElementById('listChoulchadas');
+
+      const filtered = choulchadas.filter(c =>
+        (c.texto || '').toLowerCase().includes(queryText) ||
+        (c.categoria || '').toLowerCase().includes(queryText) ||
+        (c.contexto || '').toLowerCase().includes(queryText)
+      );
+
+      if (!filtered.length) {
+        container.innerHTML = emptyStateHtml(
+          'Sin resultados en ChoulChadas',
+          queryText
+            ? 'Prueba con otra palabra clave o borra el buscador.'
+            : 'Todavía no hay ChoulChadas guardadas. ¡Apunta la primera!'
+        );
+        return;
+      }
+
+      container.innerHTML = filtered.map(c => `
+        <article class="glass-card p-5 hover:border-sky-300/90 transition-all duration-200 animate-item">
+          <div class="flex items-start justify-between gap-3 mb-3.5">
+            <p class="text-[#0f2942] font-medium text-[15px] sm:text-base leading-relaxed">
+              ${escapeHtml(c.texto)}
+            </p>
+            <span class="font-display inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-semibold tracking-wide border whitespace-nowrap shrink-0 ${getCategoryStyle(c.categoria)}">
+              ${escapeHtml(c.categoria || 'Anécdota')}
+            </span>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-[#e7f3fb] text-xs sm:text-[13px] text-[#5a718a]">
+            <div class="flex flex-wrap items-center gap-x-3 gap-y-1">
+              <span class="inline-flex items-center gap-1.5">
+                <svg class="w-3.5 h-3.5 text-[#7aa3c4]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect width="18" height="18" x="3" y="4" rx="2" ry="2" />
+                  <line x1="16" x2="16" y1="2" y2="6" />
+                  <line x1="8" x2="8" y1="2" y2="6" />
+                  <line x1="3" x2="21" y1="10" y2="10" />
+                </svg>
+                ${escapeHtml(c.fecha || '')}
+              </span>
+              ${c.contexto ? `
+                <span class="inline-flex items-center gap-1.5">
+                  <svg class="w-3.5 h-3.5 text-[#7aa3c4]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
+                    <circle cx="12" cy="10" r="3" />
+                  </svg>
+                  ${escapeHtml(c.contexto)}
+                </span>
+              ` : ''}
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button
+                type="button"
+                onclick="likeCC('${c.id}')"
+                class="font-display inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-sky-50/90 hover:bg-sky-100 text-[#0284c7] font-semibold text-xs border border-[#d6ebf9] transition cursor-pointer ${animatedLikeId === c.id ? 'animate-pop' : ''}"
+                title="Me gusta"
+                aria-label="Dar me gusta"
+              >
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="${(c.likes || 0) > 0 ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M7 10v12" />
+                  <path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2h0a3.13 3.13 0 0 1 3 3.88Z" />
+                </svg>
+                <span>${c.likes || 0}</span>
+              </button>
+              <button
+                type="button"
+                onclick="deleteCC('${c.id}')"
+                class="inline-flex items-center justify-center w-8 h-8 rounded-full text-[#8aa1b8] hover:text-rose-600 hover:bg-rose-50 transition cursor-pointer"
+                title="Eliminar ChoulChada"
+                aria-label="Eliminar ChoulChada"
+              >
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M3 6h18" />
+                  <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" />
+                  <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" />
+                </svg>
+              </button>
+            </div>
+          </div>
+        </article>
+      `).join('');
+    }
+
+    // Renderizar Choulpedia (muestra ChoulMaid por defecto si Firestore aún está vacío)
+    function renderChoulpedia() {
+      const queryText = document.getElementById('searchCP').value.trim().toLowerCase();
+      const container = document.getElementById('listChoulpedia');
+
+      const sourceList = choulpedia.length > 0 ? choulpedia : fallbackChoulpedia;
+      const filtered = sourceList.filter(p =>
+        (p.termino || '').toLowerCase().includes(queryText) ||
+        (p.definicion || '').toLowerCase().includes(queryText) ||
+        (p.ejemplo || '').toLowerCase().includes(queryText)
+      );
+
+      if (!filtered.length) {
+        container.innerHTML = emptyStateHtml(
+          'Término no encontrado',
+          'Añade una nueva palabra para seguir ampliando la Choulpedia.'
+        );
+        return;
+      }
+
+      const showSeedBanner = isChoulpediaLoaded && choulpedia.length === 0 && !queryText;
+
+      container.innerHTML = `
+        ${showSeedBanner ? `
+          <div class="glass-card p-4 border-sky-200 bg-sky-50/70 flex flex-wrap items-center justify-between gap-3 animate-item">
+            <p class="text-xs sm:text-sm text-[#0f2942] font-medium">
+              Tu colección <span class="font-display font-bold text-[#0284c7]">choulpedia</span> en Firestore está vacía. Se muestra la entrada clásica de ejemplo.
+            </p>
+            <button
+              type="button"
+              onclick="seedChoulMaid()"
+              class="font-display text-xs font-semibold px-3 py-1.5 rounded-full bg-white text-[#0284c7] border border-[#d6ebf9] hover:bg-sky-50 shadow-sm transition cursor-pointer"
+            >
+              Guardar ChoulMaid en Firestore
+            </button>
+          </div>
+        ` : ''}
+        ${filtered.map(p => {
+          const photoSrc = p.imagenUrl || p.foto || '';
+          return `
+            <article class="glass-card p-5 hover:border-sky-300/90 transition-all duration-200 animate-item">
+              <div class="flex items-start justify-between gap-3">
+                <div class="min-w-0">
+                  <div class="flex flex-wrap items-center gap-2">
+                    <h3 class="font-display text-lg font-extrabold text-[#0f2942] tracking-tight">${escapeHtml(p.termino)}</h3>
+                    <span class="font-display inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-sky-50 text-[#0284c7] border border-[#d6ebf9]">
+                      <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M20 6 9 17l-5-5" />
+                      </svg>
+                      Verificada
+                    </span>
+                  </div>
+                  <p class="mt-2 text-sm sm:text-[15px] text-[#334e68] leading-relaxed">${escapeHtml(p.definicion)}</p>
+                </div>
+                ${!p.isLocalFallback ? `
+                  <button
+                    type="button"
+                    onclick="deleteCP('${p.id}')"
+                    class="inline-flex items-center justify-center w-8 h-8 rounded-full text-[#8aa1b8] hover:text-rose-600 hover:bg-rose-50 transition shrink-0 cursor-pointer"
+                    title="Eliminar término"
+                    aria-label="Eliminar término"
+                  >
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M3 6h18" />
+                      <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6" />
+                      <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2" />
+                    </svg>
+                  </button>
+                ` : ''}
+              </div>
+              ${p.ejemplo ? `
+                <blockquote class="mt-3.5 px-4 py-2.5 bg-[#f0f8ff] border-l-[3px] border-[#38bdf8] rounded-r-xl text-sm text-[#486581] italic leading-relaxed">
+                  “${escapeHtml(p.ejemplo)}”
+                </blockquote>
+              ` : ''}
+              ${photoSrc ? `
+                <div class="mt-4">
+                  <img
+                    src="${escapeHtml(photoSrc)}"
+                    alt="Foto de ${escapeHtml(p.termino)}"
+                    onerror="this.onerror=null;this.src='https://placehold.co/600x400/e0f2fe/0284c7?text=${encodeURIComponent(p.termino)}';"
+                    onclick="openLightbox(this.src, '${escapeHtml(p.termino).replace(/'/g, "\\'")}')"
+                    class="w-full max-h-72 object-cover rounded-2xl border border-[#d6ebf9] shadow-sm cursor-zoom-in hover:opacity-95 transition bg-sky-50"
+                    title="Haz clic para ver en grande"
+                  />
+                </div>
+              ` : ''}
+            </article>
+          `;
+        }).join('')}
+      `;
+    }
+
+    // Listeners en tiempo real de Firestore
+    const qCC = query(collection(db, 'choulchadas'), orderBy('createdAt', 'desc'));
+    onSnapshot(
+      qCC,
+      snapshot => {
+        choulchadas = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+        setConnectionStatus('online', 'En línea con Firebase');
+        renderChoulchadas();
+        updateCounter();
+      },
+      err => {
+        console.error('Error Firestore (choulchadas):', err);
+        setConnectionStatus('error', 'Sin conexión o error de permisos');
+        renderChoulchadas();
+      }
+    );
+
+    const qCP = query(collection(db, 'choulpedia'), orderBy('termino', 'asc'));
+    onSnapshot(
+      qCP,
+      snapshot => {
+        choulpedia = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+        isChoulpediaLoaded = true;
+        setConnectionStatus('online', 'En línea con Firebase');
+        renderChoulpedia();
+        updateCounter();
+      },
+      err => {
+        console.error('Error Firestore (choulpedia):', err);
+        isChoulpediaLoaded = true;
+        setConnectionStatus('error', 'Sin conexión o error de permisos');
+        renderChoulpedia();
+      }
+    );
+
+    // Guardar entrada inicial ChoulMaid en Firestore con un clic
+    window.seedChoulMaid = async function () {
+      try {
+        await addDoc(collection(db, 'choulpedia'), {
+          termino: 'ChoulMaid',
+          definicion: 'Estado legendario de ChoulChadow con orejas de gato y delantal blanco que ya forma parte del lore oficial.',
+          ejemplo: 'Ese día desbloqueó la skin de ChoulMaid.',
+          imagenUrl: 'choul-maid.jpg',
+          verificada: true,
+          createdAt: serverTimestamp()
+        });
+        showToast('ChoulMaid guardada en Firestore');
+      } catch (err) {
+        console.error(err);
+        showToast('Error al guardar en Firestore');
+      }
+    };
+
+    // Funciones del Lightbox modal
+    const lightboxModal = document.getElementById('lightboxModal');
+    const lightboxImg = document.getElementById('lightboxImg');
+    const lightboxCaption = document.getElementById('lightboxCaption');
+
+    window.openLightbox = function (src, caption) {
+      lightboxImg.src = src;
+      lightboxCaption.textContent = caption || '';
+      lightboxModal.classList.remove('hidden');
+      lightboxModal.classList.add('flex');
+    };
+
+    function closeLightbox() {
+      lightboxModal.classList.add('hidden');
+      lightboxModal.classList.remove('flex');
+      lightboxImg.src = '';
+    }
+
+    document.getElementById('closeLightbox').addEventListener('click', closeLightbox);
+    lightboxModal.addEventListener('click', e => {
+      if (e.target === lightboxModal) closeLightbox();
+    });
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && !lightboxModal.classList.contains('hidden')) {
+        closeLightbox();
+      }
+    });
+
+    // Gestión de subida y vista previa de foto en Choulpedia
+    const cpFotoInput = document.getElementById('cpFoto');
+    const cpFotoPreviewWrap = document.getElementById('cpFotoPreviewWrap');
+    const cpFotoPreview = document.getElementById('cpFotoPreview');
+    const cpClearFoto = document.getElementById('cpClearFoto');
+
+    function resetCpFotoPreview() {
+      pendingCpFile = null;
+      cpFotoInput.value = '';
+      cpFotoPreview.src = '';
+      cpFotoPreviewWrap.classList.add('hidden');
+      cpClearFoto.classList.add('hidden');
+    }
+
+    cpFotoInput.addEventListener('change', e => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) {
+        resetCpFotoPreview();
+        return;
+      }
+      if (!file.type.startsWith('image/')) {
+        showToast('Selecciona un archivo de imagen válido');
+        resetCpFotoPreview();
+        return;
+      }
+      pendingCpFile = file;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        cpFotoPreview.src = ev.target.result;
+        cpFotoPreviewWrap.classList.remove('hidden');
+        cpClearFoto.classList.remove('hidden');
+      };
+      reader.readAsDataURL(file);
+    });
+
+    cpClearFoto.addEventListener('click', resetCpFotoPreview);
+
+    // Acciones globales en Firestore
+    window.likeCC = async function (id) {
+      try {
+        await updateDoc(doc(db, 'choulchadas', id), { likes: increment(1) });
+        renderChoulchadas(id);
+      } catch (err) {
+        console.error(err);
+        showToast('No se pudo actualizar el me gusta');
+      }
+    };
+
+    window.deleteCC = async function (id) {
+      try {
+        await deleteDoc(doc(db, 'choulchadas', id));
+        showToast('ChoulChada eliminada');
+      } catch (err) {
+        console.error(err);
+        showToast('No se pudo eliminar');
+      }
+    };
+
+    window.deleteCP = async function (id) {
+      try {
+        await deleteDoc(doc(db, 'choulpedia', id));
+        showToast('Término eliminado');
+      } catch (err) {
+        console.error(err);
+        showToast('No se pudo eliminar');
+      }
+    };
+
+    // Cambio de pestañas con transición suave
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => {
+          b.classList.remove('bg-white', 'text-[#0284c7]', 'shadow-[0_4px_12px_-2px_rgba(2,132,199,0.16)]');
+          b.classList.add('text-[#5a718a]', 'hover:text-[#0f2942]', 'hover:bg-white/50');
+        });
+        btn.classList.add('bg-white', 'text-[#0284c7]', 'shadow-[0_4px_12px_-2px_rgba(2,132,199,0.16)]');
+        btn.classList.remove('text-[#5a718a]', 'hover:text-[#0f2942]', 'hover:bg-white/50');
+
+        const tab = btn.dataset.tab;
+        const ccPanel = document.getElementById('tab-choulchadas');
+        const cpPanel = document.getElementById('tab-choulpedia');
+
+        if (tab === 'choulchadas') {
+          cpPanel.classList.add('hidden');
+          ccPanel.classList.remove('hidden');
+          ccPanel.classList.remove('animate-panel');
+          void ccPanel.offsetWidth;
+          ccPanel.classList.add('animate-panel');
+        } else {
+          ccPanel.classList.add('hidden');
+          cpPanel.classList.remove('hidden');
+          cpPanel.classList.remove('animate-panel');
+          void cpPanel.offsetWidth;
+          cpPanel.classList.add('animate-panel');
+        }
+      });
+    });
+
+    // Envío formulario ChoulChadas -> Firestore
+    document.getElementById('formChoulchada').addEventListener('submit', async e => {
+      e.preventDefault();
+      const texto = document.getElementById('ccTexto').value.trim();
+      if (!texto) return;
+
+      const btn = document.getElementById('btnSaveCC');
+      btn.disabled = true;
+      try {
+        await addDoc(collection(db, 'choulchadas'), {
+          texto,
+          categoria: document.getElementById('ccCategoria').value,
+          fecha: document.getElementById('ccFecha').value || getTodayString(),
+          contexto: document.getElementById('ccContexto').value.trim(),
+          likes: 0,
+          createdAt: serverTimestamp()
+        });
+        e.target.reset();
+        document.getElementById('ccFecha').value = getTodayString();
+        showToast('ChoulChada guardada en Firebase');
+      } catch (err) {
+        console.error(err);
+        showToast('Error al guardar en Firestore');
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    // Envío formulario Choulpedia -> Firebase Storage (si hay imagen) + Firestore
+    document.getElementById('formChoulpedia').addEventListener('submit', async e => {
+      e.preventDefault();
+      const termino = document.getElementById('cpTermino').value.trim();
+      const definicion = document.getElementById('cpDefinicion').value.trim();
+      if (!termino || !definicion) return;
+
+      const btn = document.getElementById('btnSaveCP');
+      btn.disabled = true;
+
+      try {
+        let imagenUrl = '';
+        if (pendingCpFile) {
+          const safeName = pendingCpFile.name.replace(/[^a-zA-Z0-9._-]/g, '_');
+          const storageRef = ref(storage, `choulpedia/${Date.now()}_${safeName}`);
+          await uploadBytes(storageRef, pendingCpFile);
+          imagenUrl = await getDownloadURL(storageRef);
+        }
+
+        await addDoc(collection(db, 'choulpedia'), {
+          termino,
+          definicion,
+          ejemplo: document.getElementById('cpEjemplo').value.trim(),
+          imagenUrl,
+          verificada: true,
+          createdAt: serverTimestamp()
+        });
+
+        e.target.reset();
+        resetCpFotoPreview();
+        showToast('Término guardado en Firebase');
+      } catch (err) {
+        console.error(err);
+        showToast('Error al guardar (revisa reglas de Firebase)');
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    // Buscadores en tiempo real
+    document.getElementById('searchCC').addEventListener('input', () => renderChoulchadas());
+    document.getElementById('searchCP').addEventListener('input', renderChoulpedia);
+
+    // Inicialización
+    document.getElementById('ccFecha').value = getTodayString();
+    renderChoulchadas();
+    renderChoulpedia();
+  </script>
+</body>
+</html>
